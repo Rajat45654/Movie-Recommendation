@@ -1,11 +1,23 @@
+import os
 import streamlit as st
 import pickle
 import requests
+from dotenv import load_dotenv
+
+load_dotenv()
+TMDB_API_KEY = os.getenv("TMDB_API_KEY")
 
 def fetch_poster(movie_id):
-    responses=requests.get('https://api.themoviedb.org/3/movie/{}?api_key=8265bd1679663a7ea12ac168da84d2e8&language=en-US'.format(movie_id))
-    data=responses.json()
-    return "https://image.tmdb.org/t/p/w500"+data['poster_path']
+    url = f'https://api.themoviedb.org/3/movie/{movie_id}?api_key={TMDB_API_KEY}&language=en-US'
+    try:
+        response = requests.get(url, timeout=5)
+        data = response.json()
+        poster_path = data.get('poster_path')
+        if poster_path:
+            return f"https://image.tmdb.org/t/p/w500{poster_path}"
+    except Exception:
+        pass
+    return "https://via.placeholder.com/500x750?text=No+Poster"
 
 def recommend(movie):
     idx=movies[movies['title']==movie].index[0]
